@@ -1,0 +1,3 @@
+importScripts('core.js');
+chrome.runtime.onInstalled.addListener(()=>{chrome.contextMenus.removeAll(()=>{chrome.contextMenus.create({id:'save-selected-text',title:'Save selected text to Alok Note',contexts:['selection']});});});
+chrome.contextMenus.onClicked.addListener(async(info)=>{if(info.menuItemId!=='save-selected-text'||!info.selectionText)return;try{const text=info.selectionText;await Notes.save({title:text.trim().split(/\r?\n/)[0].slice(0,70)||'Saved selection',text,folder:'Web clippings',source:info.pageUrl});await chrome.action.setBadgeBackgroundColor({color:'#18794e'});await chrome.action.setBadgeText({text:'OK'});}catch(e){console.error(e);await chrome.action.setBadgeText({text:'!'});}});
